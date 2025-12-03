@@ -1,9 +1,10 @@
+use crate::model::character::NewCharacter;
+use crate::model::character_item::NewCharacterItem;
+use crate::model::item::NewItem;
+use crate::model::item_slot::ItemSlot;
+use crate::mutation::save_character_item;
 use log::info;
 use sea_orm::{Database, DatabaseConnection};
-use crate::model::character::NewCharacter;
-use crate::model::character_loadout::Model as CharacterLoadoutModel;
-use crate::model::item::NewItem;
-use crate::mutation::save_character_loadout;
 
 mod model;
 mod query;
@@ -69,30 +70,43 @@ async fn main() -> anyhow::Result<()> {
 
     let char = mutation::save_character(character, &db).await?;
 
-    let new_loadout_level_1 = CharacterLoadoutModel {
+    let character_melee_item_level_1 = NewCharacterItem {
         character_id: char.id,
+        item_id: item1.id,
+        slot: ItemSlot::Melee,
         level: 1,
-        armour_id: Some(item1.id),
-        melee_id: Some(item2.id),
     };
-
-    save_character_loadout(new_loadout_level_1, &db).await?;
-
-    let new_loadout_level_2 = CharacterLoadoutModel {
+    let character_armour_item_level_1 = NewCharacterItem {
         character_id: char.id,
-        level: 2,
-        armour_id: Some(item3.id),
-        melee_id: Some(item4.id),
+        item_id: item3.id,
+        slot: ItemSlot::Armour,
+        level: 1,
     };
 
-    save_character_loadout(new_loadout_level_2, &db).await?;
+    let character_melee_item_level_2 = NewCharacterItem {
+        character_id: char.id,
+        item_id: item2.id,
+        slot: ItemSlot::Melee,
+        level: 2,
+    };
 
+    let character_armour_item_level_2 = NewCharacterItem {
+        character_id: char.id,
+        item_id: item4.id,
+        slot: ItemSlot::Armour,
+        level: 2,
+    };
 
-    let character_with_loadouts = query::get_character_with_loadouts(1, &db).await?;
+    save_character_item(vec![character_melee_item_level_1, character_armour_item_level_1, character_melee_item_level_2, character_armour_item_level_2], &db).await?;
 
-    println!("{}", serde_json::to_string_pretty(&character_with_loadouts.unwrap())?);
+    let character_items = query::get_all_loadouts(&db).await?;
 
+    println!("*********** Character Items **********");
+    println!("{}", serde_json::to_string_pretty(&character_items)?);
 
+    println!("*********** Character **********");
+    let character = query::get_character_with_loadouts(char.id, &db).await?;
+    println!("{}", serde_json::to_string_pretty(&character)?);
 
     Ok(())
 }

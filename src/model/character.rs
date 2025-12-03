@@ -12,7 +12,7 @@ pub struct Model {
     pub notes: Option<String>,
 
     #[sea_orm(has_many)]
-    pub loadouts: HasMany<super::character_loadout::Entity>,
+    pub items: HasMany<super::character_item::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

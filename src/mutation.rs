@@ -1,7 +1,7 @@
 use crate::model::character::{Entity as CharacterEntity, Model as CharacterModel, NewCharacter};
-use crate::model::character_loadout::{Model as CharacterLoadoutModel, Entity as CharacterLoadoutEntity};
+use crate::model::character_item::{Entity as CharacterItemEntity, ActiveModel as CharacterItemActiveModel};
 use sea_orm::{DatabaseConnection, EntityTrait, IntoActiveModel};
-
+use crate::model::character_item::NewCharacterItem;
 use crate::model::item::{Entity as ItemEntity, Model as ItemModel, NewItem};
 
 pub async fn save_character(
@@ -24,9 +24,21 @@ pub async fn save_item(item: NewItem, db: &DatabaseConnection) -> anyhow::Result
 
 }
 
-pub async fn save_character_loadout(loadout: CharacterLoadoutModel, db: &DatabaseConnection) -> anyhow::Result<CharacterLoadoutModel> {
-    let loadout_active_model = loadout.into_active_model();
-    CharacterLoadoutEntity::insert(loadout_active_model).exec_with_returning(db).await.map_err(anyhow::Error::new)
+// pub async fn save_character_loadout(loadout: CharacterLoadoutModel, db: &DatabaseConnection) -> anyhow::Result<CharacterLoadoutModel> {
+//     let loadout_active_model = loadout.into_active_model();
+//     CharacterLoadoutEntity::insert(loadout_active_model).exec_with_returning(db).await.map_err(anyhow::Error::new)
+// }
+
+pub async fn save_character_item(character_items: Vec<NewCharacterItem>, db: &DatabaseConnection) -> anyhow::Result<()> {
+
+    let active_models: Vec<CharacterItemActiveModel> = character_items.iter().map(|ci| ci.clone().into_active_model()).collect();
+
+    match CharacterItemEntity::insert_many(active_models).exec(db).await.map_err(anyhow::Error::new) {
+        Ok(_) => Ok(()),
+        Err(e) => Err(e)
+    }
+
+
 }
 
 // pub async fn save_character_loadout(

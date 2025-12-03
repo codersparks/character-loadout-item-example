@@ -19,6 +19,9 @@ pub struct Model {
     pub item_type: ItemType,
     pub description: String,
     pub name: String,
+    
+    #[sea_orm(has_many)]
+    pub character: HasMany<super::character_item::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}
